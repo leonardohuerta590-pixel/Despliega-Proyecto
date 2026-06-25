@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Kit Maker API for Würth México
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: kits
+    description: Kit management
+  - name: stats
+    description: Dashboard statistics
 paths:
   /healthz:
     get:
@@ -24,6 +30,283 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Bad request
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "204":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+        "401":
+          description: Unauthorized
+
+  /kits:
+    get:
+      operationId: listKits
+      tags: [kits]
+      summary: List all kits
+      responses:
+        "200":
+          description: List of kits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Kit"
+    post:
+      operationId: createKit
+      tags: [kits]
+      summary: Create a new kit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KitInput"
+      responses:
+        "201":
+          description: Kit created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Kit"
+        "400":
+          description: Bad request
+
+  /kits/{id}:
+    get:
+      operationId: getKit
+      tags: [kits]
+      summary: Get a kit with its products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Kit with products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KitWithProducts"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateKit
+      tags: [kits]
+      summary: Update a kit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KitUpdate"
+      responses:
+        "200":
+          description: Updated kit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Kit"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteKit
+      tags: [kits]
+      summary: Delete a kit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /kits/{id}/complete:
+    post:
+      operationId: completeKit
+      tags: [kits]
+      summary: Mark a kit as completed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Completed kit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Kit"
+        "404":
+          description: Not found
+
+  /kits/{id}/products:
+    post:
+      operationId: addKitProduct
+      tags: [kits]
+      summary: Add a product to a kit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KitProductInput"
+      responses:
+        "201":
+          description: Product added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KitProduct"
+        "404":
+          description: Kit not found
+
+  /kits/{id}/products/{productId}:
+    patch:
+      operationId: updateKitProduct
+      tags: [kits]
+      summary: Update a product in a kit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KitProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KitProduct"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteKitProduct
+      tags: [kits]
+      summary: Remove a product from a kit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +317,343 @@ components:
       required:
         - status
 
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+      required:
+        - id
+        - username
+        - role
+
+    RegisterInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 6
+      required:
+        - username
+        - password
+
+    LoginInput:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - status
+        - updatedAt
+
+    DashboardStats:
+      type: object
+      properties:
+        totalKits:
+          type: integer
+        pendingKits:
+          type: integer
+        inProgressKits:
+          type: integer
+        completedKits:
+          type: integer
+        totalUsers:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+      required:
+        - totalKits
+        - pendingKits
+        - inProgressKits
+        - completedKits
+        - totalUsers
+        - recentActivity
+
+    KitBoxType:
+      type: object
+      properties:
+        name:
+          type: string
+        dimensions:
+          type: string
+        description:
+          type: string
+      required:
+        - name
+        - dimensions
+        - description
+
+    KitFinalLocation:
+      type: object
+      properties:
+        pasillo:
+          type: string
+        rack:
+          type: string
+        nivel:
+          type: string
+        descripcion:
+          type: string
+      required:
+        - pasillo
+        - rack
+        - nivel
+        - descripcion
+
+    KitLocation:
+      type: object
+      properties:
+        pasillo:
+          type: string
+        rack:
+          type: string
+        nivel:
+          type: string
+      required:
+        - pasillo
+        - rack
+        - nivel
+
+    Kit:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        kitCode:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        archived:
+          type: boolean
+        assembleHidden:
+          type: boolean
+        boxType:
+          $ref: "#/components/schemas/KitBoxType"
+        finalLocation:
+          $ref: "#/components/schemas/KitFinalLocation"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - status
+        - archived
+        - boxType
+        - finalLocation
+        - createdAt
+        - updatedAt
+
+    KitProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+        kitId:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: string
+        qty:
+          type: integer
+        location:
+          $ref: "#/components/schemas/KitLocation"
+        sortOrder:
+          type: integer
+      required:
+        - id
+        - kitId
+        - name
+        - sku
+        - qty
+        - location
+        - sortOrder
+
+    KitWithProducts:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        kitCode:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        archived:
+          type: boolean
+        assembleHidden:
+          type: boolean
+        boxType:
+          $ref: "#/components/schemas/KitBoxType"
+        finalLocation:
+          $ref: "#/components/schemas/KitFinalLocation"
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/KitProduct"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - status
+        - archived
+        - boxType
+        - finalLocation
+        - products
+        - createdAt
+        - updatedAt
+
+    KitInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        kitCode:
+          type: string
+        boxTypeName:
+          type: string
+          minLength: 1
+        boxTypeDimensions:
+          type: string
+          minLength: 1
+        boxTypeDescription:
+          type: string
+        finalLocationPasillo:
+          type: string
+          minLength: 1
+        finalLocationRack:
+          type: string
+          minLength: 1
+        finalLocationNivel:
+          type: string
+          minLength: 1
+        finalLocationDescripcion:
+          type: string
+      required:
+        - name
+        - boxTypeName
+        - boxTypeDimensions
+        - boxTypeDescription
+        - finalLocationPasillo
+        - finalLocationRack
+        - finalLocationNivel
+        - finalLocationDescripcion
+
+    KitUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        kitCode:
+          type: string
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        archived:
+          type: boolean
+        assembleHidden:
+          type: boolean
+        boxTypeName:
+          type: string
+        boxTypeDimensions:
+          type: string
+        boxTypeDescription:
+          type: string
+        finalLocationPasillo:
+          type: string
+        finalLocationRack:
+          type: string
+        finalLocationNivel:
+          type: string
+        finalLocationDescripcion:
+          type: string
+
+    KitProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        sku:
+          type: string
+          minLength: 1
+        qty:
+          type: integer
+          minimum: 1
+        locationPasillo:
+          type: string
+          minLength: 1
+        locationRack:
+          type: string
+          minLength: 1
+        locationNivel:
+          type: string
+          minLength: 1
+        sortOrder:
+          type: integer
+      required:
+        - name
+        - sku
+        - qty
+        - locationPasillo
+        - locationRack
+        - locationNivel
+
+    KitProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+        locationPasillo:
+          type: string
+        locationRack:
+          type: string
+        locationNivel:
+          type: string
+        sortOrder:
+          type: integer
