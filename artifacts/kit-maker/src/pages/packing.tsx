@@ -4,6 +4,7 @@ import { StepProgress } from "@/components/StepProgress";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Box, LayoutGrid } from "lucide-react";
 import { motion } from "framer-motion";
+import packingDiagram from "@assets/IMG-20260625-WA0000_1782360398594.jpg";
 
 export default function Packing() {
   const { id } = useParams<{ id: string }>();
@@ -104,26 +105,16 @@ export default function Packing() {
 
           <div className="md:col-span-2 bg-white border border-gray-100 rounded-3xl p-8 flex flex-col items-center justify-center relative min-h-[500px] shadow-sm">
             <div className="absolute top-6 left-6 bg-gray-100 px-4 py-2 rounded-full">
-              <h3 className="text-xs font-extrabold text-gray-500 uppercase tracking-widest">Diagrama Superior</h3>
+              <h3 className="text-xs font-extrabold text-gray-500 uppercase tracking-widest">Diagrama de Empaque</h3>
             </div>
-            <div className="relative w-full max-w-md aspect-[4/3] border-[6px] border-gray-200 rounded-2xl p-3 bg-gray-50 shadow-inner">
-              {packingLayout.map((item, i) => {
-                const colorClass = itemColors[i % itemColors.length];
-                return (
-                  <motion.div
-                    key={item.productId}
-                    className={`absolute border-2 rounded-xl shadow-md backdrop-blur-sm flex flex-col items-center justify-center p-2 text-center overflow-hidden ${colorClass}`}
-                    style={{ left: `${item.x + 1}%`, top: `${item.y + 1}%`, width: `${item.w}%`, height: `${item.h}%` }}
-                    initial={{ opacity: 0, scale: 0.8, y: -20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    transition={{ delay: 0.3 + i * 0.2, type: "spring", stiffness: 200, damping: 15 }}
-                  >
-                    <div className="w-6 h-6 rounded-full bg-white/70 flex items-center justify-center font-black text-xs mb-1">{i + 1}</div>
-                    <span className="text-[10px] sm:text-xs font-bold font-mono leading-tight truncate w-full drop-shadow-sm px-1">{item.label}</span>
-                  </motion.div>
-                );
-              })}
-            </div>
+            <motion.img
+              src={packingDiagram}
+              alt="Diagrama de empaque"
+              className="w-full max-w-md rounded-2xl object-contain shadow-md"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            />
           </div>
         </div>
       </main>
