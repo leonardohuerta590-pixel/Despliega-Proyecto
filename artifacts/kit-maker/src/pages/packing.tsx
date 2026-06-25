@@ -59,7 +59,7 @@ export default function Packing() {
               <div className="absolute top-0 left-0 w-1.5 h-full bg-red-600 rounded-l-3xl" />
               <div className="flex items-center gap-3 mb-6 bg-white/10 w-fit px-4 py-2 rounded-xl">
                 <Box className="w-6 h-6" />
-                <h2 className="text-sm font-extrabold uppercase tracking-widest">Caja Requerida</h2>
+                <h2 className="text-base font-medium leading-relaxed">Caja Requerida</h2>
               </div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-white/50 mb-1">Tipo de Caja</p>
               <div className="text-4xl font-black mb-4">{kit.boxType?.name || "Estándar"}</div>
