@@ -62,9 +62,9 @@ export default function Packing() {
                 <h2 className="text-base font-medium leading-relaxed">Caja Requerida</h2>
               </div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-white/50 mb-1">Tipo de Caja</p>
-              <div className="text-4xl font-black mb-4">{kit.boxType?.name || "Estándar"}</div>
+              <p className="text-white font-medium leading-relaxed mb-4">{kit.boxType?.name || "Estándar"}</p>
               <p className="text-xs font-extrabold uppercase tracking-widest text-white/50 mb-1">Dimensiones</p>
-              <div className="text-4xl font-black mb-4">{kit.boxType?.dimensions || "N/A"}</div>
+              <p className="text-white font-medium leading-relaxed mb-4">{kit.boxType?.dimensions || "N/A"}</p>
               {kit.boxType?.description && (
                 <>
                   <p className="text-xs font-extrabold uppercase tracking-widest text-white/50 mb-1">Descripción</p>
@@ -74,7 +74,7 @@ export default function Packing() {
               {kit.kitCode && (
                 <div className="mt-4 border-t border-white/10 pt-4">
                   <p className="text-xs font-extrabold uppercase tracking-widest text-white/50 mb-1">Código de Kit</p>
-                  <div className="text-4xl font-black">{kit.kitCode}</div>
+                  <p className="text-white font-medium leading-relaxed">{kit.kitCode}</p>
                 </div>
               )}
             </div>
