@@ -5,9 +5,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Search, Package, ChevronRight, Clock, CheckCircle2, PlayCircle,
   Plus, Trash2, LayoutDashboard, LogOut, Wrench, BookOpen,
-  Pencil, Menu, X,
+  Pencil, Menu, X, RotateCcw,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useKit } from "@/context/KitContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -44,10 +45,12 @@ export default function Home() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user, logout } = useAuth();
+  const { resetKit } = useKit();
 
   const { data: kits, isLoading, isError } = useListKits();
   const deleteKitMutation  = useDeleteKit();
   const archiveKitMutation = useUpdateKit();
+  const reassembleKitMutation = useUpdateKit();
 
   const allKits        = kits || [];
   const visibleKits    = allKits.filter((k) => !k.archived);
@@ -84,6 +87,19 @@ export default function Home() {
     archiveKitMutation.mutate({ id, data: { assembleHidden: true } }, {
       onSuccess: () => { toast({ title: "Kit quitado de Órdenes de Trabajo" }); invalidate(); if (selectedKitId === String(id)) setSelectedKitId(""); },
       onError:   () =>   toast({ title: "Error", description: "No se pudo quitar el kit.", variant: "destructive" }),
+    });
+  };
+
+  const handleReassemble = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
+    reassembleKitMutation.mutate({ id, data: { status: "pending" } }, {
+      onSuccess: () => {
+        resetKit(id);
+        toast({ title: `Kit #${id} listo para reensamblado`, description: "El progreso fue reiniciado." });
+        invalidate();
+        if (selectedKitId === String(id)) setSelectedKitId("");
+      },
+      onError: () => toast({ title: "Error", description: "No se pudo reensamblar el kit.", variant: "destructive" }),
     });
   };
 
@@ -148,6 +164,30 @@ export default function Home() {
         <AlertDialogFooter>
           <AlertDialogCancel onClick={(e) => e.stopPropagation()}>Cancelar</AlertDialogCancel>
           <AlertDialogAction className="bg-gray-800 hover:bg-gray-900" onClick={(e) => handleHideAssemble(e as unknown as React.MouseEvent, id)}>Quitar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
+  const ReassembleButton = ({ id }: { id: number }) => (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" size="sm" className="h-9 border-blue-200 text-blue-600 hover:bg-blue-50 font-bold rounded-full px-4 text-xs flex-shrink-0" onClick={(e) => e.stopPropagation()} title="Reensamblar">
+          <RotateCcw className="w-3.5 h-3.5 mr-1.5" />Reensamblar
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>¿Reensamblar Kit #{id}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            El kit regresará a estado <strong>Pendiente</strong> y todo el progreso de escaneo será reiniciado. Podrás volver a ensamblar desde el principio.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={(e) => e.stopPropagation()}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction className="bg-blue-600 hover:bg-blue-700" onClick={(e) => handleReassemble(e as unknown as React.MouseEvent, id)}>
+            <RotateCcw className="w-3.5 h-3.5 mr-1.5" />Reensamblar
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -352,6 +392,9 @@ export default function Home() {
                           <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/kit/${kit.id}/assemble`); }} className="border-red-200 text-red-600 hover:bg-red-50 font-bold rounded-full px-4 h-9 text-xs">
                             <Wrench className="w-3.5 h-3.5 mr-1.5" />Ensamblar
                           </Button>
+                        )}
+                        {(kit.status === "in-progress" || kit.status === "completed") && (
+                          <ReassembleButton id={kit.id} />
                         )}
                         <AssembleHideButton id={kit.id} />
                       </div>
